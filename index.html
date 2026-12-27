@@ -1,0 +1,110 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ECEAE1">
+<title>Premium Shopping</title><link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--i:#14342B;--a:#C08A45;--b:#ECEAE1;--c:#FFFDF8;--l:#DCD8CA;--m:#5F6B63}
+*{box-sizing:border-box}body{margin:0 auto;max-width:560px;background:var(--b);color:#17221D;font:15px 'DM Sans',system-ui,sans-serif;padding:calc(18px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+h1,h2,.hero b,#sp{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.03em}h1{font-size:25px;margin:0}h2{font-size:19px;margin:28px 0 12px}h3{font-size:13px;color:var(--m);margin:18px 0 8px}small{display:block;color:var(--m)}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--l);border-radius:14px;background:var(--c);padding:12px;min-width:0}button{transition:transform .15s}button:active{transform:scale(.96)}:focus-visible{outline:2px solid var(--a)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.dk,.card.dk{background:var(--i);color:#FFFDF8;border-color:var(--i)}.dk small{color:#C9D6CE}
+header,.fx{display:flex;align-items:center;gap:12px}header>div,.g{flex:1;min-width:0}
+.card{display:block;width:100%;text-align:left;background:var(--c);border:1px solid var(--l);border-radius:22px;padding:18px;margin-bottom:12px;box-shadow:0 6px 20px #14342b0d}
+.hero{margin-top:18px;padding:22px;border-radius:28px 28px 28px 8px;box-shadow:0 18px 32px #14342b33}.hero b{font-size:40px}.hero .bar{background:#ffffff26}.hero .bar i{background:#E0B06C}
+.ring{width:86px;height:86px;border-radius:50%;display:grid;place-content:center;font-weight:700;background:radial-gradient(var(--i) 57%,#0000 58%),conic-gradient(#E0B06C var(--p),#ffffff26 0)}
+.new{width:100%;margin-top:14px;padding:17px;background:var(--a);border-color:var(--a);color:#14120c;font-weight:700}
+.q{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.q button{display:grid;justify-items:center;gap:6px;font-size:13px;padding:14px 4px}.q svg{color:var(--a)}
+.ico{width:44px;height:44px;border-radius:14px;background:#14342b14;display:grid;place-content:center;flex:none}
+.bar{height:8px;background:#14342b17;border-radius:9px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--i);border-radius:9px;transition:width .4s}
+.tag{font-size:12px;border-radius:20px;padding:4px 10px;background:#c08a4526}
+.ch{display:flex;gap:8px;height:160px}.ch div{flex:1;text-align:center;font-size:12px;display:flex;flex-direction:column;justify-content:flex-end}.ch i{background:var(--i);border-radius:9px;margin:5px 18%;min-height:4px}.ch div:last-child i{background:var(--a)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:30px;padding:10px 14px}.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+.it{display:flex;gap:10px;align-items:center;background:var(--c);border-radius:18px;padding:12px;margin-bottom:7px}.it input{appearance:none;width:28px;height:28px;border-radius:50%;padding:0;flex:none;border:2px solid var(--i)}.it input:checked{background:var(--i) content-box;padding:4px}.it button{border:0;background:none;padding:6px;color:var(--a)}.ok{opacity:.6}.ok .g{text-decoration:line-through}
+.empty{display:flex;align-items:center;gap:14px;border:1px dashed #b9b4a3;border-radius:22px;padding:16px}
+.super .it{padding:19px 12px;font-size:19px}.super #fm{display:none}
+.in{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#sp{position:fixed;inset:0;z-index:9;background:var(--i);color:#F2ECDD;display:grid;place-content:center;justify-items:center;font-size:27px;font-weight:700;animation:s .4s 1.2s forwards}#sp img{width:180px}@keyframes s{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.in{animation:none}}
+</style></head><body>
+<div id="sp" aria-hidden="true"><img src="icon-512.png" alt="">Premium Shopping</div>
+<main id="m"></main>
+<script>
+const M=document.getElementById('m'),CAT={m:['Hortifrúti','Padaria','Laticínios','Mercearia','Bebidas','Limpeza','Outros'],f:['Remédios','Higiene','Bebê','Beleza','Outros']},TN={m:'Mercado',f:'Farmácia'},DIA=864e5;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let D,view='home',cur,sup=false;
+try{D=JSON.parse(localStorage.ps2||'null')}catch(e){}
+if(!D){let o;try{o=JSON.parse(localStorage.ps||'null')}catch(e){}
+ D={nome:'',L:[],H:[],h:o?.h||{},fav:[],u:o?.u||{m:[],f:[]},ord:o?.ord||CAT};
+ for(const t of['m','f'])if(o?.[t]?.length)D.L.push({id:uid()+t,n:TN[t],t,i:o[t],at:Date.now()})}
+const strip=()=>{[...D.L.flatMap(l=>l.i),...D.H.flatMap(h=>h.items),...Object.values(D.h),...D.fav,...D.u.m,...D.u.f].forEach(i=>delete i.p);D.H.forEach(h=>delete h.tot);delete D.lim},
+save=()=>{try{localStorage.ps2=JSON.stringify(D)}catch(e){alert('Não consegui salvar neste aparelho.')}};
+strip();
+const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=s=>Math.max(0,parseInt(s)||0),low=s=>s.toLowerCase(),qt=a=>a.reduce((s,i)=>s+i.q,0);
+const P={cart:'M3 4h2l2.5 11h10l2.5-8H6.5M9 20h.1M17 20h.1',clock:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',star:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z',plus:'M12 5v14M5 12h14',gear:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',med:'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z',list:'M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1',back:'m15 5-7 7 7 7',x:'M6 6l12 12M18 6 6 18'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const L=()=>D.L.find(l=>l.id==cur),day=d=>new Date(d).toLocaleDateString('pt-BR'),iso=v=>v.split('-').reverse().join('/');
+const isFav=(t,n)=>D.fav.findIndex(f=>f.t==t&&low(f.n)==low(n));
+function add(l,i){if(!l.i.some(x=>low(x.n)==low(i.n)))l.i.push({n:i.n,q:i.q||1,c:CAT[l.t].includes(i.c)?i.c:'Outros',r:i.r||0,v:i.v||'',ok:false})}
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`,btn=(a,t,x='',c='',l='')=>`<button type="button" ${l?`aria-label="${l}"`:''} data-a="${a}" data-x="${E(x)}" class="${c}">${t}</button>`;
+const empty=(t,s,i='list')=>`<div class="empty"><span class="ico">${ic(i)}</span><div><b>${t}</b><small>${s}</small></div></div>`;
+function card(l){const n=l.i.length,ok=l.i.filter(i=>i.ok).length,p=n?Math.round(ok/n*100):0;
+ return `<button class="card" data-a="open" data-x="${l.id}"><div class="fx"><span class="ico">${ic(l.t=='f'?'med':'cart')}</span><div class="g"><b>${E(l.n)}</b><small>${TN[l.t]} · ${ok} de ${n} itens</small></div><span class="tag">${p==100?'Concluída':n?p+'%':'Vazia'}</span></div>${bar(p)}</button>`}
+function home(){const now=new Date(),M6=[5,4,3,2,1,0].map(k=>{const d=new Date(now.getFullYear(),now.getMonth()-k,1),a=D.H.filter(h=>{const x=new Date(h.at);return x.getMonth()==d.getMonth()&&x.getFullYear()==d.getFullYear()});return{d,a,q:qt(a.flatMap(h=>h.items))}}),m=M6[5],max=Math.max(1,...M6.map(x=>x.q));
+ const all=D.L.flatMap(l=>l.i),ok=all.filter(i=>i.ok).length,p=all.length?Math.round(ok/all.length*100):0;
+ const cats={};all.forEach(i=>cats[i.c]=(cats[i.c]||0)+1);const cs=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ const H=Object.entries(D.h),freq=H.filter(([k,h])=>h.d.length>1&&isFav(k[0],h.n)<0).sort((a,b)=>b[1].d.length-a[1].d.length).slice(0,6);
+ const due=H.filter(([k,h])=>{const d=h.d,iv=h.r||(d.length>1?(d.at(-1)-d[0])/(d.length-1)/DIA:0);return iv&&(Date.now()-d.at(-1))/DIA>=Math.max(1,iv)});
+ const exp=Object.values(D.h).filter(h=>h.v&&new Date(h.v)-now<30*DIA);
+ return `<header><div><small>Olá${D.nome?', '+E(D.nome):''}, vamos organizar suas compras?</small><h1>Premium Shopping</h1></div>${btn('go',ic('gear'),'cfg','','Ajustes')}</header>
+<div class="card dk hero"><div class="fx"><div class="g"><small>Faltam pegar</small><b>${all.length-ok}</b><small>${all.length-ok==1?'item':'itens'} nas suas listas</small></div><div class="ring" style="--p:${p}%">${p}%</div></div><small style="margin-top:16px">Este mês: Compras: ${m.a.length} · Itens: ${m.q}</small></div>
+${btn('go',ic('plus')+' Criar nova lista','new','new')}
+<div class="q">${btn('super',ic('cart')+'Supermercado')}${btn('go',ic('clock')+'Histórico','hist')}${btn('fav',ic('star')+'Favoritos')}</div>
+<h2>Minhas listas</h2>${D.L.length?[...D.L].sort((a,b)=>b.at-a.at).map(card).join(''):empty('Sua primeira lista começa aqui','Crie uma lista e adicione os produtos.')}
+<h2>Itens comprados por mês</h2>${D.H.length?`<div class="card ch">${M6.map(x=>`<div><span>${x.q||''}</span><i style="height:${x.q/max*90}px"></i>${x.d.toLocaleDateString('pt-BR',{month:'short'})}</div>`).join('')}</div>`:empty('Sem compras concluídas','O gráfico aparece após a primeira.','clock')}
+${cs.length?`<h2>Categorias nas listas</h2><div class="card">${cs.map(([c,n])=>`<div class="fx" style="margin-top:12px"><span class="g">${c}</span><small>${n}</small></div>${bar(n/cs[0][1]*100)}`).join('')}</div>`:''}
+<h2 id="fv">Favoritos e frequentes</h2>${D.fav.length||freq.length?`<div class="chips">${D.fav.map((f,x)=>btn('useF','★ '+E(f.n),x)).join('')}${freq.map(([k,h])=>btn('useH','+ '+E(h.n),k)).join('')}</div>`:empty('Nenhum favorito','Toque na estrela de um produto.','star')}
+${due.length?`<h2>Está acabando?</h2><div class="chips">${due.map(([k,h])=>btn('useH','+ '+E(h.n),k)).join('')}</div>`:''}${exp.map(h=>`<small>⚠ ${E(h.n)}: validade ${E(iso(h.v))}</small>`).join('')}`}
+const top_=t=>`<header>${btn('go',ic('back'),'home','','Voltar')}<div><h1>${t}</h1></div></header>`;
+function list(){const l=L(),ok=l.i.filter(i=>i.ok).length;
+ const row=(i,x)=>`<div class="it ${i.ok?'ok':''}"><input type="checkbox" data-a="chk" data-x="${x}" ${i.ok?'checked':''} aria-label="${E(i.n)}"><div class="g">${E(i.n)}<small>${i.q} un${i.v?' · val. '+E(iso(i.v)):''}</small></div>${btn('star',isFav(l.t,i.n)<0?'☆':'★',x,'','Favoritar')}${btn('rm',ic('x'),x,'','Remover')}</div>`;
+ return `<div class="${sup?'super':''}">${top_(E(l.n))}<div class="card dk hero"><small>No carrinho</small><b>${ok}/${l.i.length}</b>${bar(l.i.length?ok/l.i.length*100:0)}</div>
+<div class="row">${btn('mode',sup?'Editar lista':'Modo supermercado')}${btn('done','Concluir compra','','dk')}</div>
+<form id="fm" class="card"><div class="row"><input name="n" list="sg" placeholder="Produto" required><input name="q" type="number" min="1" value="1" style="max-width:70px" aria-label="Quantidade"></div><div class="row"><select name="c" aria-label="Categoria">${D.ord[l.t].map(c=>`<option>${c}</option>`).join('')}</select></div>${l.t=='f'?'<div class="row"><label><small>Validade</small><input name="v" type="date"></label><label><small>Recomprar (dias)</small><input name="r" type="number"></label></div>':''}<div class="row"><button class="dk">Adicionar</button>${btn('up','Subir corredor')}</div></form>
+<datalist id="sg">${Object.entries(D.h).filter(([k])=>k[0]==l.t).map(([k,h])=>`<option value="${E(h.n)}">`).join('')}</datalist>
+${D.ord[l.t].map(c=>{const r=l.i.map((i,x)=>!i.ok&&i.c==c?row(i,x):'').join('');return r&&`<h3>${c}</h3>${r}`}).join('')}${ok?'<h3>No carrinho</h3>'+l.i.map((i,x)=>i.ok?row(i,x):'').join(''):''}${l.i.length?'':empty('Lista vazia','Adicione o primeiro produto acima.')}
+<div class="chips">${btn('ren','Renomear')}${btn('rep','Repetir última compra')}${btn('reuse','Desmarcar tudo')}${btn('share','Compartilhar')}${btn('del','Excluir lista')}</div></div>`}
+const V={home,list,
+new:()=>top_('Nova lista')+`<form id="nw" class="card"><div class="row"><input name="n" placeholder="Nome da lista" required></div><div class="row"><select name="t"><option value="m">Mercado</option><option value="f">Farmácia</option></select></div><div class="row"><button class="dk">Criar lista</button></div></form>`,
+hist:()=>top_('Histórico')+'<br>'+(D.H.length?[...D.H].reverse().map(h=>`<details class="card"><summary><b>${E(h.n)}</b><small>${day(h.at)} · ${qt(h.items)} ${qt(h.items)==1?"item":"itens"}</small></summary>${h.items.map(i=>`<small>${i.q}× ${E(i.n)}</small>`).join('')}</details>`).join(''):empty('Nenhuma compra ainda','Conclua uma compra para vê-la aqui.')),
+cfg:()=>top_('Ajustes')+`<form id="cf" class="card"><small>Seu nome</small><div class="row"><input name="nome" value="${E(D.nome)}"></div><div class="row"><button class="dk">Salvar</button></div></form>${btn('imp','Importar lista por link')}`};
+function draw(){save();M.innerHTML=V[view]()}
+function go(v){view=v;draw();M.classList.remove('in');void M.offsetWidth;M.classList.add('in');scrollTo(0,0)}
+function pick(t,i){let l=D.L.filter(l=>l.t==t).sort((a,b)=>b.at-a.at)[0];if(!l){l={id:uid(),n:TN[t],t,i:[],at:Date.now()};D.L.push(l)}add(l,i);alert(`${i.n} está na lista ${l.n}.`);draw()}
+const A={ren:()=>{const n=prompt('Novo nome',L().n)?.trim();if(n){L().n=n;draw()}},go,open:x=>{cur=x;sup=false;go('list')},
+super:()=>{const l=[...D.L].sort((a,b)=>b.at-a.at).find(l=>l.t=='m'&&l.i.some(i=>!i.ok));if(!l)return alert('Crie uma lista de mercado com itens pendentes.');cur=l.id;sup=true;go('list')},
+fav:()=>document.getElementById('fv').scrollIntoView({behavior:'smooth'}),
+useF:x=>pick(D.fav[x].t,D.fav[x]),useH:k=>pick(k[0],D.h[k]),
+chk:x=>{const i=L().i[x];i.ok=!i.ok;if(!i.ok)i.b=false;draw()},
+rm:x=>{L().i.splice(x,1);draw()},
+star:x=>{const l=L(),i=l.i[x],f=isFav(l.t,i.n);f<0?D.fav.push({t:l.t,n:i.n,q:i.q,c:i.c}):D.fav.splice(f,1);draw()},
+mode:()=>{sup=!sup;draw()},
+done:()=>{const l=L(),b=l.i.filter(i=>i.ok&&!i.b);if(!b.length)return alert('Marque os itens comprados primeiro.');
+ D.H.push({at:Date.now(),n:l.n,t:l.t,items:b.map(i=>({n:i.n,q:i.q,c:i.c}))});
+ b.forEach(i=>{const k=l.t+'|'+low(i.n),o=D.h[k];D.h[k]={n:i.n,q:i.q,c:i.c,r:i.r,v:i.v,d:[...(o?.d||[]),Date.now()].slice(-6)};i.b=true});go('home')},
+up:()=>{const l=L(),o=[...D.ord[l.t]],c=M.querySelector('select').value,i=o.indexOf(c);if(i>0){[o[i-1],o[i]]=[o[i],o[i-1]];D.ord={...D.ord,[l.t]:o};draw();M.querySelector('select').value=c}},
+rep:()=>{const l=L(),h=[...D.H].reverse().find(h=>h.t==l.t),a=h?h.items:D.u[l.t];if(!a.length)return alert('Ainda não há compra anterior.');a.forEach(i=>add(l,i));draw()},
+reuse:()=>{L().i.forEach(i=>i.ok=i.b=false);draw()},
+del:()=>{if(confirm('Excluir esta lista?')){D.L=D.L.filter(l=>l.id!=cur);go('home')}},
+share:async()=>{const l=L(),u=location.href.split('#')[0]+'#'+encodeURIComponent(JSON.stringify({t:l.t,n:l.n,i:l.i}));try{if(navigator.share)await navigator.share({url:u});else{await navigator.clipboard.writeText(u);alert('Link copiado.')}}catch(e){}},
+imp:()=>{const u=prompt('Cole o link recebido');if(u)load(u)}};
+function load(u){try{const d=JSON.parse(decodeURIComponent(u.split('#')[1])),t=d.t=='f'?'f':'m';if(!confirm(`Importar ${d.i.length} itens?`))return;
+ const l={id:uid(),n:String(d.n||TN[t]),t,i:[],at:Date.now()};d.i.forEach(i=>add(l,{n:String(i.n),q:num(i.q),c:i.c,r:num(i.r),v:/^\d{4}-\d\d-\d\d$/.test(i.v)?i.v:''}));D.L.push(l);draw()}catch(e){alert('Link inválido.')}}
+M.onclick=e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.x)};
+M.onchange=e=>{if(e.target.name=='n'&&view=='list'){const f=e.target.form,h=D.h[L().t+'|'+low(e.target.value)];if(h){f.c.value=h.c;if(f.r)f.r.value=h.r||''}}};
+M.onsubmit=e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+ if(f.id=='nw'){const n=v.n.trim();if(!n)return;cur=uid();D.L.push({id:cur,n,t:v.t,i:[],at:Date.now()});sup=false;go('list')}
+ else if(f.id=='cf'){D.nome=v.nome.trim();go('home')}
+ else{const n=v.n.trim();if(!n)return;add(L(),{n,q:num(v.q),c:v.c,v:v.v,r:num(v.r)});draw();M.querySelector('select').value=v.c}};
+draw();if(location.hash){load(location.href);history.replaceState(null,'',location.pathname)}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
