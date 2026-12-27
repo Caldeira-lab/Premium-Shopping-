@@ -1,0 +1,77 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shopping"><meta name="theme-color" content="#F8F6F0">
+<title>Premium Shopping</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:520px;background:#F8F6F0;color:#171614;font:16px system-ui;padding:calc(16px + env(safe-area-inset-top)) 16px 130px}
+h1{font:700 28px Georgia,serif;text-align:center;margin:0 0 12px}
+button,input,select{font:inherit;color:inherit;border:1px solid #777;border-radius:10px;background:#fff;padding:10px;min-width:0}
+.on,.main{background:#171614;color:#fff}.row{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.row>*{flex:1}
+progress{width:100%;accent-color:#171614}
+.it{display:flex;gap:10px;align-items:center;background:#fff;border-bottom:1px solid #ddd;padding:10px}.it div{flex:1}.it input{width:24px;height:24px;accent-color:#171614}
+.ok div,.ok b{text-decoration:line-through;color:#666}small{display:block;color:#555}h3{margin:16px 0 4px;font-size:14px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center}
+#sp{position:fixed;inset:0;z-index:9;background:#F2ECDD;display:grid;place-content:center;justify-items:center;font:700 26px Georgia,serif;animation:sai .4s 1.2s forwards}#sp img{width:180px;height:180px}@keyframes sai{to{opacity:0;visibility:hidden}}
+</style></head><body>
+<div id="sp" aria-hidden="true"><img src="icon-512.png" alt="">Premium Shopping</div>
+<h1>Premium Shopping</h1>
+<div class="row"><button id="tm">Mercado</button><button id="tf">Farmácia</button></div>
+<div id="pt"></div><progress id="pg" max="1" value="0"></progress>
+<form id="fm"><div class="row"><input id="n" list="sg" placeholder="Adicionar produto" required style="flex:3"><input id="q" type="number" min="1" value="1" aria-label="Quantidade"></div>
+<div class="row"><input id="p" inputmode="decimal" placeholder="Preço un. (R$)"><select id="c" aria-label="Categoria"></select></div>
+<div class="row" id="far"><label><small>Validade</small><input id="v" type="date"></label><label><small>Recomprar a cada (dias)</small><input id="r" type="number" min="1"></label></div>
+<div class="row"><button class="main">Adicionar</button></div></form><datalist id="sg"></datalist>
+<div id="av"></div><div id="ls"></div>
+<div class="row"><button id="rep">Repetir última compra</button><button id="up">Subir corredor escolhido</button></div>
+<div class="row"><button id="sh">Compartilhar</button><button id="im">Importar link</button><button id="lim">Limite de gasto</button></div>
+<footer><div><small>Total estimado</small><b id="tt"></b></div><button class="main" id="fim">Concluir compra</button></footer>
+<script>
+const $=i=>document.getElementById(i),DIA=864e5;
+const CAT={m:['Hortifrúti','Padaria','Laticínios','Mercearia','Bebidas','Limpeza','Outros'],f:['Remédios','Higiene','Bebê','Beleza','Outros']};
+let S={m:[],f:[],h:{},u:{m:[],f:[]},lim:{m:0,f:0},ord:CAT},t='m';
+try{S=JSON.parse(localStorage.ps)||S}catch(e){}
+const save=()=>{try{localStorage.ps=JSON.stringify(S)}catch(e){alert('Não consegui salvar neste aparelho.')}};
+const R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>Math.max(0,parseFloat(String(s).replace(',','.'))||0);
+const key=n=>t+'|'+n.toLowerCase();
+const has=n=>S[t].some(i=>i.n.toLowerCase()==n.toLowerCase());
+function add(i){if(!has(i.n))S[t].push({...i,ok:false})}
+function draw(){
+ $('tm').className=t=='m'?'on':'';$('tf').className=t=='f'?'on':'';$('far').hidden=t!='f';
+ const c=$('c').value;$('c').innerHTML=S.ord[t].map(x=>`<option>${x}</option>`).join('');if(S.ord[t].includes(c))$('c').value=c;
+ const L=S[t],ok=L.filter(i=>i.ok).length,tot=L.reduce((a,i)=>a+i.p*i.q,0),lim=S.lim[t];
+ $('pt').textContent=`${ok}/${L.length} itens no carrinho`;$('pg').value=L.length?ok/L.length:0;
+ $('tt').textContent=R(tot)+(lim&&tot>lim?` (passou ${R(tot-lim)})`:'');
+ const row=(i,x)=>{const h=S.h[key(i.n)],d=h&&h.p&&i.p?i.p-h.p:0;
+  return `<div class="it ${i.ok?'ok':''}"><input type="checkbox" data-k="${x}" ${i.ok?'checked':''} aria-label="${E(i.n)}"><div>${E(i.n)}<small>${i.q} un${d?` · ${R(Math.abs(d))} ${d>0?'mais caro':'mais barato'} que antes`:''}${i.v?' · val. '+E(i.v.split('-').reverse().join('/')):''}</small></div><b>${R(i.p*i.q)}</b><button data-x="${x}" aria-label="Remover">×</button></div>`};
+ $('ls').innerHTML=S.ord[t].map(g=>{const r=L.map((i,x)=>!i.ok&&i.c==g?row(i,x):'').join('');return r&&`<h3>${g}</h3>${r}`}).join('')+(ok?'<h3>No carrinho</h3>'+L.map((i,x)=>i.ok?row(i,x):'').join(''):'');
+ const H=Object.entries(S.h).filter(([k])=>k[0]==t).map(e=>e[1]);
+ $('sg').innerHTML=H.map(h=>`<option value="${E(h.n)}">`).join('');
+ const low=H.filter(h=>{const d=h.d,iv=h.r||(d.length>1?(d[d.length-1]-d[0])/(d.length-1)/DIA:0);return iv&&!has(h.n)&&(Date.now()-d[d.length-1])/DIA>=Math.max(1,iv)});
+ const exp=H.filter(h=>h.v&&new Date(h.v)-Date.now()<30*DIA);
+ $('av').innerHTML=(low.length?'<h3>Está acabando?</h3><div class="row">'+low.map(h=>`<button data-a="${E(h.n)}">+ ${E(h.n)}</button>`).join('')+'</div>':'')+exp.map(h=>`<small>⚠ ${E(h.n)}: validade ${E(h.v.split('-').reverse().join('/'))}</small>`).join('');
+ save()}
+$('n').onchange=()=>{const h=S.h[key($('n').value)];if(h){$('p').value=h.p||'';$('c').value=h.c;$('r').value=h.r||''}};
+$('fm').onsubmit=e=>{e.preventDefault();const n=$('n').value.trim();if(!n)return;if(has(n))return alert('Já está na lista.');
+ add({n,q:num($('q').value)||1,p:num($('p').value),c:$('c').value,v:t=='f'?$('v').value:'',r:t=='f'?num($('r').value):0});
+ const c=$('c').value;e.target.reset();$('c').value=c;draw()};
+document.body.addEventListener('click',e=>{const d=e.target.dataset;
+ if(d.k){S[t][d.k].ok=e.target.checked;draw()}
+ if(d.x){S[t].splice(d.x,1);draw()}
+ if(d.a){const h=S.h[key(d.a)];add({n:h.n,q:h.q,p:h.p,c:h.c,r:h.r});draw()}});
+$('tm').onclick=()=>{t='m';draw()};$('tf').onclick=()=>{t='f';draw()};
+$('fim').onclick=()=>{const b=S[t].filter(i=>i.ok);if(!b.length)return alert('Marque os itens comprados primeiro.');
+ b.forEach(i=>{const o=S.h[key(i.n)];S.h[key(i.n)]={n:i.n,q:i.q,p:i.p||(o?o.p:0),c:i.c,r:i.r,v:i.v,d:[...(o?o.d:[]),Date.now()].slice(-6)}});
+ S.u[t]=b;S[t]=S[t].filter(i=>!i.ok);draw()};
+$('rep').onclick=()=>{S.u[t].forEach(i=>add({...i,v:''}));draw()};
+$('up').onclick=()=>{const o=[...S.ord[t]],i=o.indexOf($('c').value);if(i>0){[o[i-1],o[i]]=[o[i],o[i-1]];S.ord={...S.ord,[t]:o};draw()}};
+$('lim').onclick=()=>{const v=prompt('Limite em R$ (0 para tirar)',S.lim[t]);if(v!==null){S.lim[t]=num(v);draw()}};
+$('sh').onclick=async()=>{const u=location.href.split('#')[0]+'#'+encodeURIComponent(JSON.stringify({t,i:S[t]}));
+ try{if(navigator.share)await navigator.share({title:'Lista de compras',url:u});else{await navigator.clipboard.writeText(u);alert('Link copiado.')}}catch(e){}};
+function load(u){try{const d=JSON.parse(decodeURIComponent(u.split('#')[1]));
+ if(!confirm(`Adicionar ${d.i.length} itens recebidos?`))return;t=d.t=='f'?'f':'m';
+ d.i.forEach(i=>add({n:String(i.n),q:num(i.q)||1,p:num(i.p),c:CAT[t].includes(i.c)?i.c:'Outros',v:/^\d{4}-\d\d-\d\d$/.test(i.v)?i.v:'',r:num(i.r)}));draw()}catch(e){alert('Link inválido.')}}
+$('im').onclick=()=>{const u=prompt('Cole o link recebido');if(u)load(u)};
+draw();if(location.hash){load(location.href);history.replaceState(null,'',location.pathname)}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
